@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2e1065"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="80" y="88" width="310" height="44" rx="22" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.28)"/>
+  <circle cx="110" cy="110" r="6" fill="#c4b5fd"/>
+  <text x="130" y="116" fill="#ede9fe" font-family="system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="1.5">J&amp;K UNIVERSITIES &amp; SKUAST</text>
+  <text x="80" y="250" fill="#ffffff" font-family="system-ui, sans-serif" font-size="58" font-weight="800">University Admissions 2026</text>
+  <text x="80" y="322" fill="#ddd6fe" font-family="system-ui, sans-serif" font-size="30" font-weight="500">Kashmir University · Jammu University · SKUAST-K &amp; SKUAST-J</text>
+  <text x="80" y="560" fill="#c4b5fd" font-family="system-ui, sans-serif" font-size="20" font-weight="600">JKExamHub.in — Entrance Circulars, PhD Lists &amp; Syllabi</text>
+</svg>

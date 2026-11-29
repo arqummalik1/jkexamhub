@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#042f2e"/>
+      <stop offset="1" stop-color="#0d9488"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="80" y="88" width="290" height="44" rx="22" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.28)"/>
+  <circle cx="110" cy="110" r="6" fill="#5eead4"/>
+  <text x="130" y="116" fill="#ccfbf1" font-family="system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="1.5">J&amp;K HIGH COURT CELL</text>
+  <text x="80" y="250" fill="#ffffff" font-family="system-ui, sans-serif" font-size="60" font-weight="800">High Court Recruitment</text>
+  <text x="80" y="322" fill="#99f6e4" font-family="system-ui, sans-serif" font-size="31" font-weight="500">Junior Assistant · Steno-Typist · Reader · District Judiciary</text>
+  <text x="80" y="560" fill="#5eead4" font-family="system-ui, sans-serif" font-size="20" font-weight="600">JKExamHub.in — J&amp;K &amp; Ladakh Judiciary Recruitment Desk</text>
+</svg>
