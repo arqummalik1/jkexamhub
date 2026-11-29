@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Filter, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import type { Board, Post, PostType } from "@/lib/types";
 import { POST_TYPE_META } from "@/lib/utils";
 import { PostCard } from "./PostCard";
@@ -57,8 +57,7 @@ export function DirectoryClient({
 
   return (
     <div className="space-y-6">
-      {/* Filter Controls Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="glass-panel rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -66,25 +65,25 @@ export function DirectoryClient({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter by post name, notification no., subject, or department..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-9 text-sm text-slate-900 outline-none focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] py-2.5 pl-10 pr-9 text-sm text-[var(--ink)] outline-none focus:border-blue-500"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[var(--ink)]"
               >
                 <X className="h-4 w-4" />
               </button>
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              aria-label="Filter by exam status"
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+              aria-label="Filter by status"
+              className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-xs font-semibold text-[var(--ink)] outline-none sm:flex-none"
             >
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
@@ -98,7 +97,7 @@ export function DirectoryClient({
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               aria-label="Sort results"
-              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+              className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-xs font-semibold text-[var(--ink)] outline-none sm:flex-none"
             >
               <option value="newest">Newest First</option>
               <option value="last_date">Closest Deadline</option>
@@ -107,19 +106,16 @@ export function DirectoryClient({
           </div>
         </div>
 
-        {/* Board Pills */}
+        {/* Mobile Swipeable Board Pills */}
         {!fixedBoardSlug && (
-          <div className="mt-4 flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              <Filter className="h-3 w-3" /> Board:
-            </span>
+          <div className="no-scrollbar mt-4 flex items-center gap-1.5 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setBoardSlug("all")}
-              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 boardSlug === "all"
-                  ? "bg-slate-900 text-white dark:bg-blue-600"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                  ? "bg-slate-950 text-white dark:bg-blue-600"
+                  : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"
               }`}
             >
               All Boards
@@ -129,10 +125,10 @@ export function DirectoryClient({
                 key={b.id}
                 type="button"
                 onClick={() => setBoardSlug(b.slug)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   boardSlug === b.slug
-                    ? "bg-slate-900 text-white dark:bg-blue-600"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                    ? "bg-slate-950 text-white dark:bg-blue-600"
+                    : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"
                 }`}
               >
                 {b.shortName}
@@ -141,32 +137,29 @@ export function DirectoryClient({
           </div>
         )}
 
-        {/* Type Pills */}
+        {/* Mobile Swipeable Type Pills */}
         {!fixedType && (
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Type:
-            </span>
+          <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => setPostType("all")}
-              className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                 postType === "all"
                   ? "bg-blue-600 text-white"
-                  : "bg-blue-50 text-blue-700 hover:bg-blue-100 dark:bg-slate-800 dark:text-slate-300"
+                  : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"
               }`}
             >
-              All Content
+              All Types
             </button>
             {(Object.keys(POST_TYPE_META) as PostType[]).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => setPostType(t)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   postType === t
                     ? "bg-blue-600 text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                    : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"
                 }`}
               >
                 {POST_TYPE_META[t].label}
@@ -176,17 +169,14 @@ export function DirectoryClient({
         )}
       </div>
 
-      {/* Results Header */}
-      <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-        <span>
-          Showing {filtered.length} {filtered.length === 1 ? "resource" : "resources"}
-        </span>
+      <div className="text-xs font-semibold text-[var(--muted)]">
+        Showing {filtered.length} {filtered.length === 1 ? "resource" : "resources"}
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/70 p-12 text-center dark:border-slate-700 dark:bg-slate-900/60">
-          <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-            No matching posts found.
+        <div className="hairline-card rounded-2xl p-12 text-center">
+          <p className="text-sm font-semibold text-[var(--ink)]">
+            No matching resources found.
           </p>
           <button
             type="button"
@@ -196,13 +186,13 @@ export function DirectoryClient({
               if (!fixedType) setPostType("all");
               setStatusFilter("all");
             }}
-            className="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white"
+            className="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white"
           >
             Reset Filters
           </button>
         </div>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((post) => (
             <PostCard key={post.id} post={post} />
           ))}

@@ -76,7 +76,7 @@ export function CommandSearchModal({
         role="dialog"
         aria-modal="true"
         aria-label="Search J&K exams, syllabuses and notifications"
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+        className="glass-panel w-full max-w-2xl overflow-hidden rounded-3xl shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <form
@@ -85,7 +85,7 @@ export function CommandSearchModal({
             onClose();
             router.push(`/search?q=${encodeURIComponent(query)}`);
           }}
-          className="flex items-center gap-3 border-b border-slate-200 px-4 py-3.5 dark:border-slate-800"
+          className="flex items-center gap-3 border-b border-[var(--line)] px-4 py-3.5"
         >
           <Search className="h-5 w-5 text-blue-600 dark:text-blue-400" />
           <input
@@ -151,28 +151,28 @@ export function CommandSearchModal({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/80 px-4 py-2.5 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-3.5 w-3.5 text-blue-600" />
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] bg-[var(--surface-muted)]/60 px-4 py-2.5 text-xs text-[var(--muted)]">
+          <div className="flex flex-wrap items-center gap-2">
+            <Sparkles className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
             <span>Quick jump:</span>
             <button
               type="button"
               onClick={() => setQuery("Patwari")}
-              className="rounded-md bg-white px-2 py-0.5 font-medium text-slate-700 shadow-xs hover:text-blue-600 dark:bg-slate-800 dark:text-slate-200"
+              className="rounded-full bg-[var(--surface)] px-2.5 py-0.5 font-medium text-[var(--ink)] shadow-xs hover:text-[var(--accent)]"
             >
               Patwari
             </button>
             <button
               type="button"
               onClick={() => setQuery("JKBOPEE")}
-              className="rounded-md bg-white px-2 py-0.5 font-medium text-slate-700 shadow-xs hover:text-blue-600 dark:bg-slate-800 dark:text-slate-200"
+              className="rounded-full bg-[var(--surface)] px-2.5 py-0.5 font-medium text-[var(--ink)] shadow-xs hover:text-[var(--accent)]"
             >
               JKBOPEE
             </button>
             <button
               type="button"
               onClick={() => setQuery("JKAS")}
-              className="rounded-md bg-white px-2 py-0.5 font-medium text-slate-700 shadow-xs hover:text-blue-600 dark:bg-slate-800 dark:text-slate-200"
+              className="rounded-full bg-[var(--surface)] px-2.5 py-0.5 font-medium text-[var(--ink)] shadow-xs hover:text-[var(--accent)]"
             >
               JKAS
             </button>
@@ -180,7 +180,7 @@ export function CommandSearchModal({
           <Link
             href="/search"
             onClick={onClose}
-            className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+            className="font-semibold text-[var(--accent)] hover:underline"
           >
             Advanced Filters →
           </Link>

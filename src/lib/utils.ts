@@ -119,6 +119,13 @@ export const EXAM_STATUS_META: Record<
   },
 };
 
+export function getPublicAuthorName(author?: string | null): string {
+  if (!author || /automation|bot|scraper|agent/i.test(author)) {
+    return "JKExamHub Editorial Desk";
+  }
+  return author;
+}
+
 export function getPostHref(slug: string): string {
   return `/posts/${slug}`;
 }

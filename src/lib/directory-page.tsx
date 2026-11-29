@@ -25,28 +25,30 @@ export async function renderDirectoryPage(options: {
 
   return (
     <PublicShell>
-      <section className="border-b border-slate-200/80 bg-white/80 py-10 dark:border-slate-800 dark:bg-slate-950/60">
+      <section className="py-8 sm:py-10">
         <div className="mx-auto max-w-7xl px-4">
-          <nav className="mb-3 flex items-center gap-2 text-xs text-slate-500">
-            <Link href="/" className="hover:text-blue-600">Home</Link>
-            <span>/</span>
-            <span className="font-semibold text-slate-700 dark:text-slate-200">
-              {options.title}
+          <div className="glass-panel rounded-3xl p-6 sm:p-8">
+            <nav className="mb-3 flex items-center gap-2 text-xs text-[var(--muted)]">
+              <Link href="/" className="hover:text-[var(--accent)]">Home</Link>
+              <span>/</span>
+              <span className="font-semibold text-[var(--ink)]">
+                {options.title}
+              </span>
+            </nav>
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600 dark:text-blue-400">
+              {options.eyebrow}
             </span>
-          </nav>
-          <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-            {options.eyebrow}
-          </span>
-          <h1 className="mt-1.5 font-[family-name:var(--font-jakarta)] text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
-            {options.title}
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">
-            {options.description}
-          </p>
+            <h1 className="mt-1.5 font-[family-name:var(--font-jakarta)] text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+              {options.title}
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+              {options.description}
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-8">
+      <section className="mx-auto max-w-7xl px-4 pb-8">
         <DirectoryClient
           initialPosts={posts}
           boards={boards}

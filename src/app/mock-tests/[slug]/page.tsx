@@ -34,22 +34,20 @@ export default async function MockTestDetailPage({
 
   return (
     <PublicShell>
-      <section className="mx-auto max-w-7xl px-4 py-8">
-        <nav className="mb-4 flex items-center gap-2 text-xs text-slate-500">
-          <Link href="/" className="hover:text-blue-600">Home</Link>
-          <span>/</span>
-          <Link href="/mock-tests" className="hover:text-blue-600">Mock Tests</Link>
-          <span>/</span>
-          <span className="font-semibold text-slate-700 dark:text-slate-200 truncate">
-            {test.title}
-          </span>
-        </nav>
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
+        <div className="glass-panel mb-6 rounded-3xl p-6 sm:p-8">
+          <nav className="mb-3 flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+            <Link href="/" className="hover:text-[var(--accent)]">Home</Link>
+            <span>/</span>
+            <Link href="/mock-tests" className="hover:text-[var(--accent)]">Mock Tests</Link>
+            <span>/</span>
+            <span className="truncate font-semibold text-[var(--ink)]">{test.title}</span>
+          </nav>
 
-        <div className="mb-6">
-          <h1 className="font-[family-name:var(--font-jakarta)] text-2xl font-extrabold text-slate-900 sm:text-3xl dark:text-white">
+          <h1 className="font-[family-name:var(--font-jakarta)] text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
             {test.title}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--muted)]">
             {test.description}
           </p>
         </div>

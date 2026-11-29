@@ -101,7 +101,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)] bg-ambient-mesh">
+      <body className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--ink)] bg-crafted-canvas selection:bg-blue-600 selection:text-white">
         {children}
       </body>
     </html>

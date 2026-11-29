@@ -21,7 +21,9 @@ export async function GET(
     const fullPath = resolveLocalUploadPath(rel);
     if (fullPath) {
       const buf = fs.readFileSync(fullPath);
-      const disposition = inline ? "inline" : `attachment; filename="${attachment.fileName}"`;
+      const disposition = inline
+        ? `inline; filename="${attachment.fileName}"`
+        : `attachment; filename="${attachment.fileName}"`;
       return new Response(buf, {
         status: 200,
         headers: {
