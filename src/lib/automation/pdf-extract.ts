@@ -139,7 +139,7 @@ export async function extractPdfAndBuildIntelligence(options: {
 
   const excerpt =
     ai?.excerpt ||
-    `${options.boardName} official update: ${options.title.slice(0, 118)}. Download the mirrored official PDF & check key instructions.`;
+    `${options.boardName} official update: ${options.title.slice(0, 118)}. Download the official PDF & review key instructions.`;
 
   const summaryHtml =
     ai?.summaryHtml ||
@@ -149,7 +149,7 @@ export async function extractPdfAndBuildIntelligence(options: {
   <li><strong>Source Authority:</strong> ${options.boardName}</li>
   ${advtNumber ? `<li><strong>Reference / Notification No.:</strong> ${advtNumber}</li>` : ""}
   ${dateHit ? `<li><strong>Detected Key Date:</strong> ${dateHit.display}</li>` : ""}
-  <li><strong>Direct Mirror:</strong> The official PDF/document has been mirrored directly on JKExamHub below so you can preview or download it even if the official site experiences heavy traffic.</li>
+  <li><strong>Official Document:</strong> Download or preview the attached PDF directly below for full terms, eligibility, and instructions.</li>
 </ul>
 ${
   snippet
@@ -162,7 +162,7 @@ ${
   const faqs: FaqItem[] = ai?.faqs || [
     {
       question: `Where can I download the official PDF for ${options.title.slice(0, 60)}?`,
-      answer: `You can download the verified official PDF mirror directly from the Downloads & Attachments section on this page, or view the source notice on ${options.sourceUrl}.`,
+      answer: `You can preview or download the official document PDF directly from the Downloads section on this page, or view the source notice on ${options.sourceUrl}.`,
     },
   ];
 

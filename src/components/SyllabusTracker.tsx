@@ -74,27 +74,23 @@ export function SyllabusTracker({
   return (
     <section
       id="interactive-syllabus-tracker"
-      className="my-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+      className="jk-card my-8 p-5 sm:p-7"
     >
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-            Interactive Preparation Checklist
-          </span>
-          <h2 className="font-[family-name:var(--font-jakarta)] text-xl font-bold text-slate-900 dark:text-white">
-            Syllabus Progress Tracker
-          </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <span className="jk-eyebrow">Interactive Preparation Checklist</span>
+          <h2 className="jk-h2 mt-1">Syllabus Progress Tracker</h2>
+          <p className="jk-meta mt-0.5">
             Tick off topics as you revise — saved automatically in your browser.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <div className="font-[family-name:var(--font-jakarta)] text-lg font-extrabold text-blue-600 dark:text-blue-400">
+            <div className="font-[family-name:var(--font-jakarta)] text-lg font-bold tabular-nums text-[var(--accent)]">
               {pct}% Complete
             </div>
-            <div className="text-[11px] text-slate-500">
+            <div className="jk-meta">
               {completedTopics} / {totalTopics} topics covered
             </div>
           </div>
@@ -103,7 +99,8 @@ export function SyllabusTracker({
               type="button"
               onClick={reset}
               title="Reset progress"
-              className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:border-rose-300 hover:text-rose-600 dark:border-slate-700"
+              aria-label="Reset syllabus progress"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] text-[var(--muted)] transition hover:border-rose-400 hover:text-rose-600"
             >
               <RotateCcw className="h-4 w-4" />
             </button>
@@ -111,9 +108,9 @@ export function SyllabusTracker({
         </div>
       </div>
 
-      <div className="my-4 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+      <div className="my-4 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-300"
+          className="h-full rounded-full bg-gradient-to-r from-[#0057ff] to-emerald-500 transition-all duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -124,17 +121,17 @@ export function SyllabusTracker({
           return (
             <div
               key={`${sec.name}-${sIdx}`}
-              className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50"
+              className="rounded-[14px] border border-[var(--line)] bg-[var(--surface-subtle)]/55 p-4"
             >
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-[family-name:var(--font-jakarta)] text-sm font-bold text-slate-900 dark:text-white">
+                <h3 className="font-[family-name:var(--font-jakarta)] text-sm font-semibold text-[var(--ink)]">
                   {sec.name}
                 </h3>
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="rounded-md bg-blue-500/10 px-2 py-0.5 font-semibold text-blue-700 dark:text-blue-300">
+                  <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-semibold text-[var(--accent)]">
                     {sec.marks} Marks
                   </span>
-                  <span className="font-mono text-[11px] text-slate-500">
+                  <span className="font-mono text-[11px] tabular-nums text-[var(--muted)]">
                     {secDone}/{sec.topics.length}
                   </span>
                 </div>
@@ -149,10 +146,10 @@ export function SyllabusTracker({
                       key={key}
                       type="button"
                       onClick={() => toggle(key)}
-                      className={`flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left text-xs transition ${
+                      className={`flex min-h-[44px] items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
                         isDone
                           ? "border-emerald-500/40 bg-emerald-50/70 text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-200"
-                          : "border-slate-200/80 bg-white text-slate-700 hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                          : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-blue-500/40"
                       }`}
                     >
                       {isDone ? (

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { getAdminSession } from "@/lib/auth";
 import { getDbRepository, getStorageModeLabel } from "@/lib/db";
-import { getSiteUrl, isTelegramConfigured } from "@/lib/env";
+import { getSiteUrl, getTelegramConfigSummary } from "@/lib/env";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { AutomationConsoleClient } from "@/components/admin/AutomationConsoleClient";
 
@@ -12,12 +12,17 @@ export default async function AdminAutomationPage() {
   if (!session) redirect("/admin/login");
 
   const repo = getDbRepository();
-  const [sources, runs, pending, boards] = await Promise.all([
+  const [sources, runs, pending, boards, intervalRaw] = await Promise.all([
     repo.listAutomationSources(),
     repo.listAutomationRuns(15),
-    repo.listPosts({ status: "pending_approval", limit: 30 }),
+    repo.listPosts({ status: "pending_approval", limit: 50 }),
     repo.listBoards(),
+    repo.getSetting("automation_interval_minutes"),
   ]);
+
+  const parsedInterval = intervalRaw !== null ? Number(intervalRaw) : 30;
+  const syncIntervalMinutes = Number.isFinite(parsedInterval) ? parsedInterval : 30;
+  const telegramConfig = getTelegramConfigSummary();
 
   return (
     <AdminShell adminEmail={session.email} storageMode={getStorageModeLabel()}>
@@ -27,7 +32,7 @@ export default async function AdminAutomationPage() {
             Automation Pipeline &amp; Telegram Approvals
           </h1>
           <p className="text-xs text-slate-500">
-            Official portal crawlers, web discovery, PDF mirroring, Vercel 30-min schedules &amp; Telegram bot controls.
+            Official portal crawlers, configurable sync frequency, PDF mirroring &amp; Telegram Bot controls.
           </p>
         </div>
 
@@ -36,7 +41,8 @@ export default async function AdminAutomationPage() {
           initialRuns={runs}
           initialPending={pending}
           boards={boards}
-          telegramConfigured={isTelegramConfigured()}
+          initialTelegramConfig={telegramConfig}
+          initialSyncIntervalMinutes={syncIntervalMinutes}
           siteUrl={getSiteUrl()}
         />
       </div>

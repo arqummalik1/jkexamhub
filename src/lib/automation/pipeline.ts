@@ -106,7 +106,7 @@ async function createDraftFromNotice(options: {
     keyDates: intel.keyDates,
     faqs: intel.faqs,
     tags: [board.shortName, notice.category, "Official Update 2026"],
-    authorName: "JKExamHub Automation Agent",
+    authorName: "JKExamHub Editorial Desk",
     sourceUrl: notice.url,
     sourceHash: notice.sourceHash,
     attachments: attachedFile ? [attachedFile] : [],

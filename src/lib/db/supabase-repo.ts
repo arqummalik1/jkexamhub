@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { getEnv } from "../env";
+import { saveUploadedBuffer } from "../storage";
 import type {
   AutomationRunLog,
   AutomationSource,
@@ -20,6 +21,7 @@ import {
   SEED_MOCK_TESTS,
   SEED_POSTS,
 } from "./seed-data";
+import { buildSimplePdfBuffer } from "./seed-pdfs";
 
 let client: SupabaseClient | null = null;
 let seededChecked = false;
@@ -155,7 +157,25 @@ export class SupabaseRepository implements DbRepository {
     for (const p of SEED_POSTS) {
       const boardId = map.get(p.boardSlug);
       if (!boardId) continue;
-      await this.createPost({ ...p, boardId });
+      const attachments: NonNullable<PostInput["attachments"]> = [];
+      if (p.seedPdf) {
+        const buf = buildSimplePdfBuffer(p.seedPdf.title, p.seedPdf.lines);
+        const stored = await saveUploadedBuffer({
+          buffer: buf,
+          originalName: p.seedPdf.fileName,
+          mimeType: "application/pdf",
+          folder: "attachments",
+        });
+        attachments.push({
+          title: p.seedPdf.title,
+          fileName: stored.fileName,
+          fileUrl: stored.fileUrl,
+          mimeType: "application/pdf",
+          fileSize: stored.fileSize,
+          kind: p.seedPdf.kind,
+        });
+      }
+      await this.createPost({ ...p, boardId, attachments });
     }
 
     for (const m of SEED_MOCK_TESTS) {
@@ -878,6 +898,30 @@ export class SupabaseRepository implements DbRepository {
       startedAt: String(r.started_at),
       finishedAt: r.finished_at ? String(r.finished_at) : null,
     };
+  }
+
+  async getSetting(key: string): Promise<string | null> {
+    const sb = getServiceClient();
+    const { data, error } = await sb
+      .from("app_settings")
+      .select("value")
+      .eq("key", key)
+      .maybeSingle();
+    if (error || !data) return null;
+    return String(data.value);
+  }
+
+  async setSetting(key: string, value: string): Promise<void> {
+    const sb = getServiceClient();
+    const { error } = await sb
+      .from("app_settings")
+      .upsert(
+        { key, value, updated_at: new Date().toISOString() },
+        { onConflict: "key" }
+      );
+    if (error) {
+      throw new Error(`Failed saving setting "${key}": ${error.message}`);
+    }
   }
 
   async getAdminStats(): Promise<AdminStats> {

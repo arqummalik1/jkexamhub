@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
-import { getAdminConfig, getEnv, isSupabaseConfigured } from "./env";
+import { getAdminConfig, getEnv, getSiteUrl, isSupabaseConfigured } from "./env";
 import { createClient } from "@supabase/supabase-js";
 
 const COOKIE_NAME = "jkexamhub_admin_session";
@@ -34,7 +34,7 @@ export function createAdminSessionCookie(email: string): {
     options: {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: process.env.NODE_ENV === "production" && getSiteUrl().startsWith("https://"),
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     },
@@ -95,7 +95,7 @@ export function getClearAdminCookie() {
     options: {
       httpOnly: true,
       sameSite: "lax" as const,
-      secure: process.env.NODE_ENV === "production",
+      secure: process.env.NODE_ENV === "production" && getSiteUrl().startsWith("https://"),
       path: "/",
       maxAge: 0,
     },
