@@ -81,6 +81,11 @@ export const metadata: Metadata = {
     "geo.region": "IN-JK",
     "geo.placename": "Jammu and Kashmir",
   },
+  appleWebApp: {
+    capable: true,
+    title: "JKExamHub",
+    statusBarStyle: "default",
+  },
 };
 
 export default function RootLayout({

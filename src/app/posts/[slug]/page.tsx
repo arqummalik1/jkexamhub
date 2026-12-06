@@ -166,38 +166,38 @@ export default async function PostDetailPage({
         </nav>
 
         {/* Editorial Hero Header */}
-        <header className="glass-panel rounded-3xl p-5 sm:p-8">
+        <header className="jk-hero-card p-5 sm:p-8">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <Link
               href={`/boards/${post.boardSlug}`}
-              className="rounded-full bg-slate-950 px-3 py-1 font-bold text-white dark:bg-blue-600"
+              className="rounded-full bg-[var(--ink)] px-3 py-1 font-semibold text-white dark:bg-[var(--accent)]"
             >
               {post.boardShortName}
             </Link>
-            <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-semibold text-[var(--muted)]">
+            <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-medium text-[var(--muted)]">
               {typeMeta.label} · {post.category}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-semibold text-[var(--ink)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 font-medium text-[var(--ink)]">
               <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`} />
               {statusMeta.label}
             </span>
           </div>
 
-          <h1 className="mt-4 font-[family-name:var(--font-jakarta)] text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl sm:leading-[1.12]">
+          <h1 className="jk-h1-sub mt-4">
             {post.title}
           </h1>
 
           {post.subtitle && (
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+            <p className="jk-lead mt-3 max-w-3xl">
               {post.subtitle}
             </p>
           )}
 
           {/* Author & Trust Metadata */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
+          <div className="jk-meta mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-4">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 tabular-nums">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink)]">
-                <User className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" /> {publicAuthor}
+                <User className="h-3.5 w-3.5 text-[var(--accent)]" /> {publicAuthor}
               </span>
               <span className="inline-flex items-center gap-1">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
@@ -219,7 +219,7 @@ export default async function PostDetailPage({
         <div className="mt-7 grid items-start gap-7 lg:grid-cols-[1fr_320px]">
           <div className="min-w-0 space-y-6">
             {post.coverImage && (
-              <div className="hairline-card overflow-hidden rounded-2xl">
+              <div className="jk-card overflow-hidden">
                 <img
                   src={post.coverImage}
                   alt={post.title}
@@ -230,20 +230,20 @@ export default async function PostDetailPage({
 
             {/* At a Glance Grid */}
             {infoCards.length > 0 && (
-              <section className="hairline-card rounded-2xl p-5 sm:p-6">
-                <h2 className="mb-4 font-[family-name:var(--font-jakarta)] text-base font-extrabold tracking-tight text-[var(--ink)] sm:text-lg">
+              <section className="jk-card p-5 sm:p-6">
+                <h2 className="jk-h3 mb-4">
                   Exam &amp; Notification Snapshot
                 </h2>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {infoCards.map((item) => (
                     <div
                       key={item.label}
-                      className="rounded-xl border border-[var(--line)] bg-[var(--surface-muted)]/60 px-4 py-3"
+                      className="rounded-[14px] border border-[var(--line)] bg-[var(--surface-subtle)]/75 px-4 py-3"
                     >
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
                         {item.label}
                       </div>
-                      <div className="mt-1 text-sm font-bold text-[var(--ink)] tabular-nums">
+                      <div className="mt-1 text-sm font-semibold tabular-nums text-[var(--ink)]">
                         {item.value}
                       </div>
                     </div>
@@ -254,14 +254,14 @@ export default async function PostDetailPage({
 
             {/* Key Dates */}
             {post.keyDates.length > 0 && (
-              <section id="key-dates" className="hairline-card rounded-2xl p-5 sm:p-6">
-                <h2 className="mb-4 flex items-center gap-2 font-[family-name:var(--font-jakarta)] text-base font-extrabold text-[var(--ink)] sm:text-lg">
-                  <CalendarClock className="h-4 w-4 text-blue-600 dark:text-blue-400" /> Important Dates
+              <section id="key-dates" className="jk-card p-5 sm:p-6">
+                <h2 className="jk-h3 mb-4 flex items-center gap-2">
+                  <CalendarClock className="h-4 w-4 text-[var(--accent)]" /> Important Dates
                 </h2>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b border-[var(--line)] text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                      <tr className="border-b border-[var(--line)] text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
                         <th className="py-2.5 pr-4">Event</th>
                         <th className="py-2.5 pr-4">Date</th>
                         <th className="py-2.5">Remarks</th>
@@ -273,7 +273,7 @@ export default async function PostDetailPage({
                           <td className="py-3 pr-4 font-semibold text-[var(--ink)]">
                             {row.label}
                           </td>
-                          <td className="py-3 pr-4 font-bold tabular-nums text-blue-600 dark:text-blue-400">
+                          <td className="py-3 pr-4 font-semibold tabular-nums text-[var(--accent)]">
                             {row.date}
                           </td>
                           <td className="py-3 text-xs text-[var(--muted)]">{row.note || "—"}</td>
@@ -292,7 +292,7 @@ export default async function PostDetailPage({
             <SyllabusTracker slug={post.slug} sections={post.syllabusSections} />
 
             {/* Editorial Rich Content */}
-            <section className="hairline-card rounded-2xl p-5 sm:p-8">
+            <section className="jk-card p-5 sm:p-8">
               <div
                 className="jk-prose"
                 dangerouslySetInnerHTML={{ __html: enhancedHtml }}
@@ -301,19 +301,19 @@ export default async function PostDetailPage({
 
             {/* Gallery Images */}
             {post.galleryImages.length > 0 && (
-              <section className="hairline-card rounded-2xl p-5 sm:p-6">
-                <h2 className="mb-4 font-[family-name:var(--font-jakarta)] text-lg font-extrabold text-[var(--ink)]">
+              <section className="jk-card p-5 sm:p-6">
+                <h2 className="jk-h3 mb-4">
                   Reference Diagrams &amp; Notice Images
                 </h2>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {post.galleryImages.map((img, i) => (
                     <figure
                       key={i}
-                      className="overflow-hidden rounded-xl border border-[var(--line)]"
+                      className="overflow-hidden rounded-[14px] border border-[var(--line)]"
                     >
                       <img src={img.url} alt={img.alt} className="w-full object-cover" />
                       {img.caption && (
-                        <figcaption className="bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--muted)]">
+                        <figcaption className="bg-[var(--surface-subtle)] px-3 py-2 text-xs text-[var(--muted)]">
                           {img.caption}
                         </figcaption>
                       )}
@@ -327,14 +327,14 @@ export default async function PostDetailPage({
             {post.tables.length > 0 && (
               <section id="structured-tables" className="space-y-5">
                 {post.tables.map((tbl, tIdx) => (
-                  <div key={tIdx} className="hairline-card rounded-2xl p-5 sm:p-6">
-                    <h3 className="mb-3 font-[family-name:var(--font-jakarta)] text-base font-extrabold text-[var(--ink)] sm:text-lg">
+                  <div key={tIdx} className="jk-card p-5 sm:p-6">
+                    <h3 className="jk-h3 mb-3">
                       {tbl.title}
                     </h3>
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-sm">
                         <thead>
-                          <tr className="border-b border-[var(--line)] bg-[var(--surface-muted)]/60 text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                          <tr className="border-b border-[var(--line)] bg-[var(--surface-subtle)]/70 text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
                             {tbl.columns.map((col, cIdx) => (
                               <th key={cIdx} className="px-3.5 py-2.5">
                                 {col}
@@ -351,7 +351,7 @@ export default async function PostDetailPage({
                                   className={`px-3.5 py-3 ${
                                     cIdx === 0
                                       ? "font-semibold text-[var(--ink)]"
-                                      : "text-[var(--muted)]"
+                                      : "text-[var(--ink-2)]"
                                   }`}
                                 >
                                   {cell}
@@ -369,21 +369,21 @@ export default async function PostDetailPage({
 
             {/* FAQ Section */}
             {post.faqs.length > 0 && (
-              <section id="faqs" className="hairline-card rounded-2xl p-5 sm:p-6">
-                <h2 className="mb-4 flex items-center gap-2 font-[family-name:var(--font-jakarta)] text-lg font-extrabold text-[var(--ink)] sm:text-xl">
-                  <HelpCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" /> Frequently Asked Questions
+              <section id="faqs" className="jk-card p-5 sm:p-6">
+                <h2 className="jk-h3 mb-4 flex items-center gap-2">
+                  <HelpCircle className="h-5 w-5 text-[var(--accent)]" /> Frequently Asked Questions
                 </h2>
                 <div className="space-y-2.5">
                   {post.faqs.map((faq, idx) => (
                     <details
                       key={idx}
                       open={idx === 0}
-                      className="rounded-xl border border-[var(--line)] bg-[var(--surface-muted)]/40 p-4"
+                      className="rounded-[14px] border border-[var(--line)] bg-[var(--surface-subtle)]/55 p-4"
                     >
-                      <summary className="cursor-pointer text-sm font-bold text-[var(--ink)]">
+                      <summary className="cursor-pointer text-sm font-semibold text-[var(--ink)]">
                         {faq.question}
                       </summary>
-                      <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                      <p className="jk-body mt-2">
                         {faq.answer}
                       </p>
                     </details>
@@ -393,13 +393,13 @@ export default async function PostDetailPage({
             )}
 
             {/* Tags & Bottom Navigation */}
-            <div className="hairline-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4">
+            <div className="jk-card flex flex-wrap items-center justify-between gap-4 p-4">
               <div className="flex flex-wrap gap-1.5">
                 {post.tags.map((tag) => (
                   <Link
                     key={tag}
                     href={`/search?q=${encodeURIComponent(tag)}`}
-                    className="rounded-full border border-[var(--line)] bg-[var(--surface-muted)]/60 px-3 py-1 text-xs font-semibold text-[var(--muted)] hover:text-[var(--accent)]"
+                    className="rounded-full border border-[var(--line)] bg-[var(--surface-subtle)]/75 px-3 py-1 text-xs font-medium text-[var(--muted)] hover:text-[var(--accent)]"
                   >
                     #{tag}
                   </Link>
@@ -407,7 +407,7 @@ export default async function PostDetailPage({
               </div>
               <Link
                 href={typeMeta.routePrefix}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:underline dark:text-blue-400"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
               >
                 <ArrowLeft className="h-3.5 w-3.5" /> All {typeMeta.plural}
               </Link>
@@ -417,8 +417,8 @@ export default async function PostDetailPage({
           {/* Sticky Right Rail */}
           <aside className="space-y-5 lg:sticky lg:top-24">
             {(post.applyUrl || post.officialUrl) && (
-              <div className="rounded-3xl bg-slate-950 p-5 text-white shadow-lg dark:border dark:border-white/10">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-400">
+              <div className="rounded-[22px] bg-[#0b1220] p-5 text-white shadow-lg dark:border dark:border-white/10">
+                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-400">
                   <ShieldCheck className="h-4 w-4" /> Official Source
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-slate-300">
@@ -430,7 +430,7 @@ export default async function PostDetailPage({
                       href={post.applyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-blue-50"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2.5 text-xs font-semibold text-[#0b1220] hover:bg-sky-50"
                     >
                       Official Portal <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
@@ -440,7 +440,7 @@ export default async function PostDetailPage({
                       href={post.officialUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-4 py-2 text-xs font-bold text-white hover:bg-white/10"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
                     >
                       Official Notice Link <ExternalLink className="h-3.5 w-3.5" />
                     </a>
@@ -450,8 +450,8 @@ export default async function PostDetailPage({
             )}
 
             {tocItems.length > 0 && (
-              <div className="glass-panel rounded-2xl p-5">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              <div className="jk-hero-card p-5">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
                   On This Page
                 </div>
                 <ul className="mt-3 space-y-1.5">
@@ -459,7 +459,7 @@ export default async function PostDetailPage({
                     <li key={item.id}>
                       <a
                         href={`#${item.id}`}
-                        className="block rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:bg-slate-950/5 hover:text-[var(--ink)] dark:hover:bg-white/10"
+                        className="block rounded-[10px] px-2.5 py-1.5 text-xs font-medium text-[var(--ink-2)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]"
                       >
                         {item.text}
                       </a>
@@ -469,7 +469,7 @@ export default async function PostDetailPage({
                 <div className="mt-4 border-t border-[var(--line)] pt-3">
                   <a
                     href="#top"
-                    className="text-xs font-bold text-blue-600 hover:underline dark:text-blue-400"
+                    className="text-xs font-semibold text-[var(--accent)] hover:underline"
                   >
                     ↑ Back to top
                   </a>
@@ -482,7 +482,7 @@ export default async function PostDetailPage({
         {/* Related Posts */}
         {related.length > 0 && (
           <section className="mt-14">
-            <h2 className="mb-5 font-[family-name:var(--font-jakarta)] text-xl font-extrabold text-[var(--ink)]">
+            <h2 className="jk-h2 mb-5">
               More from {post.boardShortName}
             </h2>
             <div className="grid gap-4 md:grid-cols-3">

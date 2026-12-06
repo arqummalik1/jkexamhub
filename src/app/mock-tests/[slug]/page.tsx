@@ -35,21 +35,17 @@ export default async function MockTestDetailPage({
   return (
     <PublicShell>
       <section className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
-        <div className="glass-panel mb-6 rounded-3xl p-6 sm:p-8">
-          <nav className="mb-3 flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+        <div className="jk-hero-card mb-6 p-6 sm:p-8">
+          <nav className="jk-meta mb-3 flex flex-wrap items-center gap-2">
             <Link href="/" className="hover:text-[var(--accent)]">Home</Link>
-            <span>/</span>
+            <span className="text-[var(--subtle)]">/</span>
             <Link href="/mock-tests" className="hover:text-[var(--accent)]">Mock Tests</Link>
-            <span>/</span>
+            <span className="text-[var(--subtle)]">/</span>
             <span className="truncate font-semibold text-[var(--ink)]">{test.title}</span>
           </nav>
 
-          <h1 className="font-[family-name:var(--font-jakarta)] text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
-            {test.title}
-          </h1>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[var(--muted)]">
-            {test.description}
-          </p>
+          <h1 className="jk-h1-sub">{test.title}</h1>
+          <p className="jk-lead mt-2 max-w-3xl">{test.description}</p>
         </div>
 
         <MockTestRunner test={test} />

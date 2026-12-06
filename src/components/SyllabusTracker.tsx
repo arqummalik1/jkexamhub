@@ -74,27 +74,23 @@ export function SyllabusTracker({
   return (
     <section
       id="interactive-syllabus-tracker"
-      className="hairline-card my-8 rounded-3xl p-5 sm:p-7"
+      className="jk-card my-8 p-5 sm:p-7"
     >
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600 dark:text-blue-400">
-            Interactive Preparation Checklist
-          </span>
-          <h2 className="mt-1 font-[family-name:var(--font-jakarta)] text-xl font-bold text-[var(--ink)]">
-            Syllabus Progress Tracker
-          </h2>
-          <p className="mt-0.5 text-xs text-[var(--muted)]">
+          <span className="jk-eyebrow">Interactive Preparation Checklist</span>
+          <h2 className="jk-h2 mt-1">Syllabus Progress Tracker</h2>
+          <p className="jk-meta mt-0.5">
             Tick off topics as you revise — saved automatically in your browser.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <div className="font-[family-name:var(--font-jakarta)] text-lg font-extrabold tabular-nums text-blue-600 dark:text-blue-400">
+            <div className="font-[family-name:var(--font-jakarta)] text-lg font-bold tabular-nums text-[var(--accent)]">
               {pct}% Complete
             </div>
-            <div className="text-[11px] tabular-nums text-[var(--muted)]">
+            <div className="jk-meta">
               {completedTopics} / {totalTopics} topics covered
             </div>
           </div>
@@ -112,9 +108,9 @@ export function SyllabusTracker({
         </div>
       </div>
 
-      <div className="my-4 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+      <div className="my-4 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-blue-600 to-emerald-500 transition-all duration-300"
+          className="h-full rounded-full bg-gradient-to-r from-[#0057ff] to-emerald-500 transition-all duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -125,14 +121,14 @@ export function SyllabusTracker({
           return (
             <div
               key={`${sec.name}-${sIdx}`}
-              className="rounded-2xl border border-[var(--line)] bg-[var(--surface-muted)]/55 p-4"
+              className="rounded-[14px] border border-[var(--line)] bg-[var(--surface-subtle)]/55 p-4"
             >
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-[family-name:var(--font-jakarta)] text-sm font-bold text-[var(--ink)]">
+                <h3 className="font-[family-name:var(--font-jakarta)] text-sm font-semibold text-[var(--ink)]">
                   {sec.name}
                 </h3>
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="rounded-full bg-blue-500/10 px-2.5 py-0.5 font-semibold text-blue-700 dark:text-blue-300">
+                  <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-semibold text-[var(--accent)]">
                     {sec.marks} Marks
                   </span>
                   <span className="font-mono text-[11px] tabular-nums text-[var(--muted)]">

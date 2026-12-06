@@ -95,5 +95,7 @@ export interface DbRepository {
       summary: string;
     }
   ): Promise<AutomationRunLog | null>;
+  getSetting(key: string): Promise<string | null>;
+  setSetting(key: string, value: string): Promise<void>;
   getAdminStats(): Promise<AdminStats>;
 }

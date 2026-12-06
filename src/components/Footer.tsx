@@ -9,30 +9,30 @@ export function Footer({ boards }: { boards: Board[] }) {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-950 text-white dark:bg-blue-600">
-                <span className="font-[family-name:var(--font-jakarta)] text-xs font-extrabold">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--ink)] text-white dark:bg-[var(--accent)]">
+                <span className="font-[family-name:var(--font-jakarta)] text-xs font-bold">
                   JK
                 </span>
               </div>
-              <span className="font-[family-name:var(--font-jakarta)] text-lg font-extrabold tracking-tight text-slate-950 dark:text-white">
-                JKExam<span className="text-blue-600 dark:text-blue-400">Hub</span>
+              <span className="font-[family-name:var(--font-jakarta)] text-[17px] font-bold tracking-tight text-[var(--ink)]">
+                JKExam<span className="text-[var(--accent)]">Hub</span>
               </span>
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[var(--muted)]">
-              Jammu &amp; Kashmir&apos;s unified student portal for verified job notifications, post-wise syllabuses, official PDFs, study notes, and exam-calibrated mock tests.
+            <p className="jk-body mt-4 max-w-sm">
+              Jammu &amp; Kashmir&apos;s unified student preparation portal for verified job notifications, post-wise syllabuses, official PDFs, study notes, and CBT mock tests.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <a
                 href="https://t.me/jkexamhub"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[var(--accent)] dark:bg-[var(--accent)] dark:hover:bg-[var(--accent-hover)]"
               >
                 <Send className="h-3.5 w-3.5" /> Join Telegram Alerts
               </a>
               <Link
                 href="/notifications"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--line)] px-4 py-2.5 text-xs font-bold text-[var(--ink)] transition hover:border-blue-500"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] px-5 py-2.5 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--line-strong)]"
               >
                 Latest Notices
               </Link>
@@ -40,15 +40,15 @@ export function Footer({ boards }: { boards: Board[] }) {
           </div>
 
           <div className="lg:col-span-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
               Exam Authorities
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[var(--muted)]">
+            <ul className="mt-4 space-y-2.5 text-sm text-[var(--ink-2)]">
               {boards.map((b) => (
                 <li key={b.id}>
                   <Link
                     href={`/boards/${b.slug}`}
-                    className="hover:text-[var(--accent)] transition"
+                    className="transition hover:text-[var(--accent)]"
                   >
                     {b.shortName} — {b.name.split("(")[0].trim()}
                   </Link>
@@ -58,25 +58,25 @@ export function Footer({ boards }: { boards: Board[] }) {
           </div>
 
           <div className="lg:col-span-2">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
               Resources
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[var(--muted)]">
-              <li><Link href="/notifications" className="hover:text-[var(--accent)]">Notifications</Link></li>
-              <li><Link href="/syllabus" className="hover:text-[var(--accent)]">Syllabuses</Link></li>
-              <li><Link href="/study-material" className="hover:text-[var(--accent)]">Study Notes</Link></li>
-              <li><Link href="/previous-papers" className="hover:text-[var(--accent)]">Previous Papers</Link></li>
-              <li><Link href="/mock-tests" className="hover:text-[var(--accent)]">Mock Tests</Link></li>
-              <li><Link href="/results" className="hover:text-[var(--accent)]">Results</Link></li>
-              <li><Link href="/answer-keys" className="hover:text-[var(--accent)]">Answer Keys</Link></li>
+            <ul className="mt-4 space-y-2.5 text-sm text-[var(--ink-2)]">
+              <li><Link href="/notifications" className="transition hover:text-[var(--accent)]">Notifications</Link></li>
+              <li><Link href="/syllabus" className="transition hover:text-[var(--accent)]">Syllabuses</Link></li>
+              <li><Link href="/study-material" className="transition hover:text-[var(--accent)]">Study Notes</Link></li>
+              <li><Link href="/previous-papers" className="transition hover:text-[var(--accent)]">Previous Papers</Link></li>
+              <li><Link href="/mock-tests" className="transition hover:text-[var(--accent)]">Mock Tests</Link></li>
+              <li><Link href="/results" className="transition hover:text-[var(--accent)]">Results</Link></li>
+              <li><Link href="/answer-keys" className="transition hover:text-[var(--accent)]">Answer Keys</Link></li>
             </ul>
           </div>
 
           <div className="lg:col-span-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-slate-400">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
               Official J&amp;K Portals
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[var(--muted)]">
+            <ul className="mt-4 space-y-2.5 text-sm text-[var(--ink-2)]">
               {[
                 { name: "JKSSB Official Portal", url: "https://jkssb.nic.in/" },
                 { name: "JKBOPEE Admissions", url: "https://www.jkbopee.gov.in/" },
@@ -90,9 +90,9 @@ export function Footer({ boards }: { boards: Board[] }) {
                     href={ext.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 hover:text-[var(--accent)] transition"
+                    className="inline-flex items-center gap-1.5 transition hover:text-[var(--accent)]"
                   >
-                    {ext.name} <ExternalLink className="h-3 w-3 opacity-50" />
+                    {ext.name} <ExternalLink className="h-3 w-3 text-[var(--subtle)]" />
                   </a>
                 </li>
               ))}
@@ -100,7 +100,7 @@ export function Footer({ boards }: { boards: Board[] }) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-[var(--line)] pt-6 text-xs text-[var(--muted)] sm:flex-row sm:items-center">
+        <div className="jk-meta mt-12 flex flex-col items-start justify-between gap-3 border-t border-[var(--line)] pt-6 sm:flex-row sm:items-center">
           <p>
             © {new Date().getFullYear()} JKExamHub. Independent student preparation portal — always cross-check advertisement &amp; item numbers against official board circulars.
           </p>

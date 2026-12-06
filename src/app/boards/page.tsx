@@ -20,19 +20,17 @@ export default async function BoardsIndexPage() {
     <PublicShell>
       <section className="py-8 sm:py-10">
         <div className="mx-auto max-w-7xl px-4">
-          <div className="glass-panel rounded-3xl p-6 sm:p-8">
-            <nav className="mb-3 flex items-center gap-2 text-xs text-[var(--muted)]">
+          <div className="jk-hero-card p-6 sm:p-8">
+            <nav className="jk-meta mb-3 flex items-center gap-2">
               <Link href="/" className="hover:text-[var(--accent)]">Home</Link>
-              <span>/</span>
+              <span className="text-[var(--subtle)]">/</span>
               <span className="font-semibold text-[var(--ink)]">Exam Boards</span>
             </nav>
-            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600 dark:text-blue-400">
-              Official Authorities
-            </span>
-            <h1 className="mt-1.5 font-[family-name:var(--font-jakarta)] text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
+            <span className="jk-eyebrow">Official Authorities</span>
+            <h1 className="jk-h1-sub mt-1.5">
               Jammu &amp; Kashmir Exam &amp; Admission Boards
             </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+            <p className="jk-lead mt-2 max-w-2xl">
               Select a recruitment or entrance authority to view active notifications, subject-wise syllabuses, downloadable PDFs, and previous year question papers.
             </p>
           </div>
@@ -44,28 +42,24 @@ export default async function BoardsIndexPage() {
           {boards.map((board) => (
             <div
               key={board.id}
-              className="hairline-card group flex flex-col justify-between rounded-3xl p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/35"
+              className="jk-card group flex flex-col justify-between p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--line-strong)]"
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-muted)] px-3 py-1 text-xs font-bold tracking-tight text-[var(--ink)]">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-subtle)] px-3 py-1 text-xs font-semibold tracking-tight text-[var(--ink)]">
                     <span
                       className="h-2 w-2 rounded-full"
                       style={{ backgroundColor: board.accentColor }}
                     />
                     {board.shortName}
                   </span>
-                  <span className="text-xs font-semibold tabular-nums text-[var(--muted)]">
+                  <span className="jk-meta">
                     {board.postCount || 0} Resources
                   </span>
                 </div>
 
-                <h2 className="mt-4 font-[family-name:var(--font-jakarta)] text-lg font-extrabold tracking-tight text-[var(--ink)] sm:text-xl">
-                  {board.name}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-                  {board.description}
-                </p>
+                <h2 className="jk-h3 mt-4">{board.name}</h2>
+                <p className="jk-body mt-2">{board.description}</p>
               </div>
 
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-[var(--line)] pt-4">
@@ -73,13 +67,13 @@ export default async function BoardsIndexPage() {
                   href={board.officialUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-[var(--muted)] transition hover:text-[var(--accent)]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 text-xs font-medium text-[var(--muted)] transition hover:text-[var(--accent)]"
                 >
-                  Official Site <ExternalLink className="h-3.5 w-3.5" />
+                  Official Site <ExternalLink className="h-3.5 w-3.5 text-[var(--subtle)]" />
                 </a>
                 <Link
                   href={`/boards/${board.slug}`}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent)] dark:bg-[var(--accent)] dark:hover:bg-[var(--accent-hover)]"
                 >
                   Explore Board <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </Link>

@@ -57,21 +57,21 @@ export function DirectoryClient({
 
   return (
     <div className="space-y-6">
-      <div className="glass-panel rounded-2xl p-4 sm:p-5">
+      <div className="jk-hero-card p-4 sm:p-5">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--subtle)]" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter by post name, notification no., subject, or department..."
-              className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] py-2.5 pl-10 pr-9 text-sm text-[var(--ink)] outline-none focus:border-blue-500"
+              className="w-full rounded-[14px] border border-[var(--line)] bg-[var(--surface)] py-2.5 pl-10 pr-9 text-sm text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--accent)]"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[var(--ink)]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--subtle)] hover:text-[var(--ink)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -83,7 +83,7 @@ export function DirectoryClient({
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter by status"
-              className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-xs font-semibold text-[var(--ink)] outline-none sm:flex-none"
+              className="flex-1 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-xs font-medium text-[var(--ink)] outline-none sm:flex-none"
             >
               <option value="all">All Statuses</option>
               <option value="active">Active</option>
@@ -97,7 +97,7 @@ export function DirectoryClient({
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               aria-label="Sort results"
-              className="flex-1 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-xs font-semibold text-[var(--ink)] outline-none sm:flex-none"
+              className="flex-1 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-xs font-medium text-[var(--ink)] outline-none sm:flex-none"
             >
               <option value="newest">Newest First</option>
               <option value="last_date">Closest Deadline</option>
@@ -112,10 +112,10 @@ export function DirectoryClient({
             <button
               type="button"
               onClick={() => setBoardSlug("all")}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 boardSlug === "all"
-                  ? "bg-slate-950 text-white dark:bg-blue-600"
-                  : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"
+                  ? "bg-[var(--ink)] font-semibold text-white dark:bg-[var(--accent)]"
+                  : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-2)]"
               }`}
             >
               All Boards
@@ -125,10 +125,10 @@ export function DirectoryClient({
                 key={b.id}
                 type="button"
                 onClick={() => setBoardSlug(b.slug)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                   boardSlug === b.slug
-                    ? "bg-slate-950 text-white dark:bg-blue-600"
-                    : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"
+                    ? "bg-[var(--ink)] font-semibold text-white dark:bg-[var(--accent)]"
+                    : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-2)]"
                 }`}
               >
                 {b.shortName}
@@ -143,10 +143,10 @@ export function DirectoryClient({
             <button
               type="button"
               onClick={() => setPostType("all")}
-              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                 postType === "all"
-                  ? "bg-blue-600 text-white"
-                  : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"
+                  ? "bg-[var(--accent)] font-semibold text-white"
+                  : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-2)]"
               }`}
             >
               All Types
@@ -156,10 +156,10 @@ export function DirectoryClient({
                 key={t}
                 type="button"
                 onClick={() => setPostType(t)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
                   postType === t
-                    ? "bg-blue-600 text-white"
-                    : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"
+                    ? "bg-[var(--accent)] font-semibold text-white"
+                    : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-2)]"
                 }`}
               >
                 {POST_TYPE_META[t].label}
@@ -169,12 +169,12 @@ export function DirectoryClient({
         )}
       </div>
 
-      <div className="text-xs font-semibold text-[var(--muted)]">
+      <div className="jk-meta">
         Showing {filtered.length} {filtered.length === 1 ? "resource" : "resources"}
       </div>
 
       {filtered.length === 0 ? (
-        <div className="hairline-card rounded-2xl p-12 text-center">
+        <div className="jk-card p-12 text-center">
           <p className="text-sm font-semibold text-[var(--ink)]">
             No matching resources found.
           </p>
@@ -186,7 +186,7 @@ export function DirectoryClient({
               if (!fixedType) setPostType("all");
               setStatusFilter("all");
             }}
-            className="mt-3 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white"
+            className="mt-3 rounded-full bg-[var(--accent)] px-5 py-2 text-xs font-semibold text-white"
           >
             Reset Filters
           </button>

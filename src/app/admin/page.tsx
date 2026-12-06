@@ -25,7 +25,7 @@ export default async function AdminOverviewPage() {
   const repo = getDbRepository();
   const [stats, pendingPosts, recentPosts] = await Promise.all([
     repo.getAdminStats(),
-    repo.listPosts({ status: "pending_approval", limit: 10 }),
+    repo.listPosts({ status: "pending_approval", limit: 50 }),
     repo.listPosts({ status: "all", limit: 8 }),
   ]);
 

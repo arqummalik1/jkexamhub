@@ -8,35 +8,35 @@ export function PostCard({ post }: { post: Post }) {
   const statusMeta = EXAM_STATUS_META[post.examStatus || "active"];
 
   return (
-    <article className="hairline-card group relative flex flex-col justify-between rounded-2xl p-5 transition duration-200 hover:-translate-y-0.5 hover:border-blue-500/40">
+    <article className="jk-card group relative flex flex-col justify-between p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[var(--line-strong)]">
       <div>
-        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
-          <div className="flex items-center gap-2 text-[var(--muted)]">
-            <span className="font-bold tracking-wide text-[var(--ink)]">
+        <div className="flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex items-center gap-1.5 text-[var(--muted)]">
+            <span className="font-semibold tracking-wide text-[var(--ink)]">
               {post.boardShortName || "J&K"}
             </span>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
-            <span>{typeMeta.label}</span>
+            <span className="text-[var(--subtle)]">/</span>
+            <span className="font-medium">{typeMeta.label}</span>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--muted)]">
+          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--muted)]">
             <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dotClass}`} />
             {statusMeta.label}
           </span>
         </div>
 
         <Link href={getPostHref(post.slug)} className="mt-3 block">
-          <h3 className="font-[family-name:var(--font-jakarta)] text-[15px] font-bold leading-snug tracking-tight text-[var(--ink)] transition group-hover:text-blue-600 dark:group-hover:text-blue-400 line-clamp-2">
+          <h3 className="jk-h3 line-clamp-2 transition group-hover:text-[var(--accent)]">
             {post.title}
           </h3>
         </Link>
 
-        <p className="mt-2 text-[13px] leading-relaxed text-[var(--muted)] line-clamp-2">
+        <p className="jk-body mt-2 line-clamp-2">
           {post.excerpt}
         </p>
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-[var(--line)] pt-3.5 text-xs tabular-nums text-[var(--muted)]">
+      <div className="jk-meta mt-5 flex items-center justify-between border-t border-[var(--line)] pt-3.5">
         <div className="flex items-center gap-3">
           {post.lastDate ? (
             <span className="inline-flex items-center gap-1 font-semibold text-rose-600 dark:text-rose-400">
@@ -57,9 +57,9 @@ export function PostCard({ post }: { post: Post }) {
 
         <Link
           href={getPostHref(post.slug)}
-          className="inline-flex items-center gap-1 font-semibold text-[var(--ink)] transition group-hover:text-blue-600 dark:group-hover:text-blue-400"
+          className="inline-flex items-center gap-1 font-semibold text-[var(--ink)] transition group-hover:text-[var(--accent)]"
         >
-          Read <ArrowUpRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          Read <ArrowUpRight className="h-3.5 w-3.5 text-[var(--subtle)] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent)]" />
         </Link>
       </div>
     </article>

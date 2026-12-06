@@ -35,7 +35,7 @@ export const SEED_BOARDS: Array<Omit<Board, "id" | "postCount">> = [
     description:
       "J&K Combined Competitive Examination (JKAS), Judicial Services (KCSJ), Assistant Professor, Medical Officer, AE & Gazetted Posts.",
     officialUrl: "https://jkpsc.nic.in/",
-    accentColor: "#6366f1",
+    accentColor: "#0369a1",
     iconName: "Award",
     sortOrder: 3,
   },
@@ -57,7 +57,7 @@ export const SEED_BOARDS: Array<Omit<Board, "id" | "postCount">> = [
     description:
       "University of Kashmir, University of Jammu, SKUAST-Kashmir, SKUAST-Jammu & Cluster Universities UG/PG/PhD Notifications & Syllabi.",
     officialUrl: "https://www.kashmiruniversity.net/",
-    accentColor: "#8b5cf6",
+    accentColor: "#0284c7",
     iconName: "GraduationCap",
     sortOrder: 5,
   },

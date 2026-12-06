@@ -7,14 +7,19 @@ import {
   Bot,
   CheckCircle2,
   ExternalLink,
+  Eye,
+  EyeOff,
   Globe,
   Link2,
   Play,
   RefreshCw,
   Search,
   Send,
+  Settings2,
+  Sparkles,
   XCircle,
 } from "lucide-react";
+import type { TelegramConfigSummary } from "@/lib/env";
 import type {
   AutomationRunLog,
   AutomationSource,
@@ -30,19 +35,40 @@ interface WebHit {
   category: string;
 }
 
+interface DetectedChat {
+  id: string;
+  type: string;
+  label: string;
+  username?: string;
+  lastText?: string;
+}
+
+const SYNC_INTERVAL_OPTIONS = [
+  { value: 15, label: "Every 15 minutes" },
+  { value: 30, label: "Every 30 minutes (Recommended)" },
+  { value: 60, label: "Every 1 hour" },
+  { value: 120, label: "Every 2 hours" },
+  { value: 360, label: "Every 6 hours" },
+  { value: 720, label: "Every 12 hours" },
+  { value: 1440, label: "Once Daily (24 hours)" },
+  { value: 0, label: "Paused (Manual Only)" },
+];
+
 export function AutomationConsoleClient({
   initialSources,
   initialRuns,
   initialPending,
   boards,
-  telegramConfigured,
+  initialTelegramConfig,
+  initialSyncIntervalMinutes,
   siteUrl,
 }: {
   initialSources: AutomationSource[];
   initialRuns: AutomationRunLog[];
   initialPending: Post[];
   boards: Board[];
-  telegramConfigured: boolean;
+  initialTelegramConfig: TelegramConfigSummary;
+  initialSyncIntervalMinutes: number;
   siteUrl: string;
 }) {
   const router = useRouter();
@@ -53,6 +79,24 @@ export function AutomationConsoleClient({
   const [scanning, setScanning] = useState(false);
   const [scanMsg, setScanMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+  const [syncIntervalMinutes, setSyncIntervalMinutes] = useState<number>(initialSyncIntervalMinutes);
+  const [savingInterval, setSavingInterval] = useState(false);
+
+  // Telegram Bot Setup State
+  const [tgConfig, setTgConfig] = useState<TelegramConfigSummary>(initialTelegramConfig);
+  const [showTgSetup, setShowTgSetup] = useState(!initialTelegramConfig.configured);
+  const [botTokenInput, setBotTokenInput] = useState("");
+  const [showToken, setShowToken] = useState(false);
+  const [adminChatIdInput, setAdminChatIdInput] = useState(initialTelegramConfig.adminChatId);
+  const [channelIdInput, setChannelIdInput] = useState(initialTelegramConfig.channelId);
+  const [webhookSecretInput, setWebhookSecretInput] = useState("");
+  const [savingTg, setSavingTg] = useState(false);
+  const [testingTg, setTestingTg] = useState(false);
+  const [detectingChats, setDetectingChats] = useState(false);
+  const [detectedChats, setDetectedChats] = useState<DetectedChat[]>([]);
+  const [sendingBatchTg, setSendingBatchTg] = useState(false);
+  const [pollingTg, setPollingTg] = useState(false);
+  const [botUsername, setBotUsername] = useState<string | null>(null);
 
   // URL Ingestor & Web Search
   const [ingestUrl, setIngestUrl] = useState("");
@@ -62,6 +106,9 @@ export function AutomationConsoleClient({
   const [webQuery, setWebQuery] = useState("JKSSB notification 2026 pdf");
   const [webHits, setWebHits] = useState<WebHit[]>([]);
   const [searchingWeb, setSearchingWeb] = useState(false);
+
+  const isHttpsSite = siteUrl.startsWith("https://");
+  const unsentCount = pending.filter((p) => !p.telegramMessageId).length;
 
   const runScanNow = async () => {
     setScanning(true);
@@ -89,6 +136,33 @@ export function AutomationConsoleClient({
     }
   };
 
+  const handleSaveInterval = async (nextMinutes: number) => {
+    setSyncIntervalMinutes(nextMinutes);
+    setSavingInterval(true);
+    setErrorMsg("");
+    setScanMsg("");
+    try {
+      const res = await fetch("/api/admin/automation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_sync_interval",
+          intervalMinutes: nextMinutes,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed updating sync interval");
+      const label =
+        SYNC_INTERVAL_OPTIONS.find((o) => o.value === nextMinutes)?.label || `${nextMinutes} mins`;
+      setScanMsg(`Auto-sync schedule updated to: ${label}`);
+      router.refresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed updating sync interval");
+    } finally {
+      setSavingInterval(false);
+    }
+  };
+
   const toggleSource = async (src: AutomationSource) => {
     const res = await fetch("/api/admin/automation", {
       method: "POST",
@@ -102,6 +176,153 @@ export function AutomationConsoleClient({
     if (res.ok) {
       const data = await res.json();
       setSources((prev) => prev.map((s) => (s.id === src.id ? data.source : s)));
+    }
+  };
+
+  const handleSaveTelegram = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingTg(true);
+    setErrorMsg("");
+    setScanMsg("");
+    try {
+      const res = await fetch("/api/admin/automation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_telegram_config",
+          botToken: botTokenInput,
+          adminChatId: adminChatIdInput,
+          channelId: channelIdInput,
+          webhookSecret: webhookSecretInput,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed saving Telegram config");
+
+      setTgConfig(data.telegramConfig);
+      if (data.botUsername) setBotUsername(data.botUsername);
+      setBotTokenInput("");
+      setWebhookSecretInput("");
+      setScanMsg(
+        `Verified bot @${data.botUsername || "telegram"}! ${
+          data.savedToEnvLocal
+            ? "Saved to .env.local and activated immediately."
+            : "Activated in server memory (also add these keys to Vercel Environment Variables for persistence)."
+        }`
+      );
+      if (data.telegramConfig?.configured) {
+        setShowTgSetup(false);
+      }
+      router.refresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed saving Telegram config");
+    } finally {
+      setSavingTg(false);
+    }
+  };
+
+  const handleDetectChats = async () => {
+    setDetectingChats(true);
+    setErrorMsg("");
+    setScanMsg("");
+    try {
+      const res = await fetch("/api/admin/automation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "detect_telegram_chats",
+          botToken: botTokenInput,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed detecting chats");
+
+      setDetectedChats(data.chats || []);
+      if ((data.chats || []).length === 0) {
+        setScanMsg(
+          "No recent messages found yet. Open your bot in Telegram, tap Start (or send 'hi'), then click Detect Chat ID again."
+        );
+      } else {
+        setScanMsg(
+          `Found ${data.chats.length} Telegram chat(s). Click any chat pill below to fill your Chat ID.`
+        );
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed detecting chats");
+    } finally {
+      setDetectingChats(false);
+    }
+  };
+
+  const handleTestTelegram = async () => {
+    setTestingTg(true);
+    setErrorMsg("");
+    setScanMsg("");
+    try {
+      const res = await fetch("/api/admin/automation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "test_telegram" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Telegram test failed");
+      setScanMsg("Test alert sent! Check your Telegram chat.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Telegram test failed");
+    } finally {
+      setTestingTg(false);
+    }
+  };
+
+  const handleSendAllPendingToTelegram = async () => {
+    setSendingBatchTg(true);
+    setErrorMsg("");
+    setScanMsg("");
+    try {
+      const res = await fetch("/api/admin/automation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "send_all_pending_telegram" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed sending drafts");
+      if (Array.isArray(data.pending)) setPending(data.pending);
+      setScanMsg(
+        data.sentCount > 0
+          ? `Sent ${data.sentCount} pending approval card(s) to Telegram!`
+          : "All visible pending drafts have already been sent to Telegram."
+      );
+      router.refresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Batch send failed");
+    } finally {
+      setSendingBatchTg(false);
+    }
+  };
+
+  const handlePollTelegramOnce = async () => {
+    setPollingTg(true);
+    setErrorMsg("");
+    setScanMsg("");
+    try {
+      const res = await fetch("/api/admin/automation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "poll_telegram_once" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed syncing Telegram updates");
+      if (Array.isArray(data.pending)) setPending(data.pending);
+      setScanMsg(
+        data.processed > 0
+          ? `Processed ${data.processed} Telegram interaction(s) and updated post statuses!`
+          : "No new button taps or commands in Telegram right now."
+      );
+      router.refresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed syncing Telegram updates");
+    } finally {
+      setPollingTg(false);
     }
   };
 
@@ -185,6 +406,9 @@ export function AutomationConsoleClient({
     if (!res.ok) {
       setErrorMsg(data.error || "Failed sending to Telegram");
     } else {
+      setPending((prev) =>
+        prev.map((p) => (p.id === postId ? { ...p, telegramMessageId: data.messageId } : p))
+      );
       setScanMsg("Approval card + attached PDF sent to your Telegram!");
     }
   };
@@ -206,85 +430,291 @@ export function AutomationConsoleClient({
 
   return (
     <div className="space-y-8">
-      {/* Top Status & Controls */}
-      <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-bold text-blue-600">
-                <Bot className="h-4 w-4" /> Autonomous Portal Crawler + PDF Mirror
-              </div>
-              <h2 className="mt-1 font-[family-name:var(--font-jakarta)] text-lg font-extrabold">
-                Scan Official J&amp;K Websites
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Crawls JKSSB, JKBOPEE, JKPSC, J&amp;K High Court, Kashmir Univ, Jammu Univ &amp; SKUAST, downloads official PDFs, extracts key dates, and queues drafts for Telegram approval.
-              </p>
+      {/* Feedback Banners */}
+      {scanMsg && (
+        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300">
+          {scanMsg}
+        </div>
+      )}
+      {errorMsg && (
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-700 dark:bg-rose-950/30 dark:text-rose-300">
+          {errorMsg}
+        </div>
+      )}
+
+      {/* Top Row: Portal Crawler + Telegram Setup */}
+      <div className="grid gap-5 lg:grid-cols-[1.05fr_1.25fr]">
+        {/* Portal Crawler Card */}
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-bold text-blue-600">
+              <Bot className="h-4 w-4" /> Autonomous Portal Crawler + PDF Mirror
             </div>
-            <button
-              type="button"
-              disabled={scanning}
-              onClick={runScanNow}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-xs font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
-            >
-              {scanning ? (
-                <>
-                  <RefreshCw className="h-4 w-4 animate-spin" /> Scanning Portals...
-                </>
-              ) : (
-                <>
-                  <Play className="h-4 w-4" /> Scan All 8 Portals Now
-                </>
-              )}
-            </button>
+            <h2 className="mt-1 font-[family-name:var(--font-jakarta)] text-lg font-extrabold">
+              Scan Official J&amp;K Websites
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+              Crawls JKSSB, JKBOPEE, JKPSC, J&amp;K High Court, Kashmir Univ, Jammu Univ &amp; SKUAST, downloads official PDFs, extracts key dates, and queues drafts for approval.
+            </p>
           </div>
 
-          {scanMsg && (
-            <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300">
-              {scanMsg}
+          <div className="mt-5 space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={scanning}
+                onClick={runScanNow}
+                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-xs font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
+              >
+                {scanning ? (
+                  <>
+                    <RefreshCw className="h-4 w-4 animate-spin" /> Scanning Portals...
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-4 w-4" /> Scan All 8 Portals Now
+                  </>
+                )}
+              </button>
+
+              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 dark:border-slate-700 dark:bg-slate-800/70">
+                <label
+                  htmlFor="sync-interval-select"
+                  className="text-[11px] font-bold text-slate-600 dark:text-slate-300"
+                >
+                  Auto-Sync:
+                </label>
+                <select
+                  id="sync-interval-select"
+                  disabled={savingInterval}
+                  value={syncIntervalMinutes}
+                  onChange={(e) => handleSaveInterval(Number(e.target.value))}
+                  className="rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-slate-900 outline-none ring-1 ring-slate-200 focus:ring-blue-500 dark:bg-slate-900 dark:text-white dark:ring-slate-700"
+                >
+                  {SYNC_INTERVAL_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
-          )}
-          {errorMsg && (
-            <div className="mt-4 rounded-xl border border-rose-500/30 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700 dark:bg-rose-950/30 dark:text-rose-300">
-              {errorMsg}
-            </div>
-          )}
+            <p className="text-[11px] text-slate-500">
+              {syncIntervalMinutes === 0
+                ? "Automatic cloud sync is currently paused; use Scan All 8 Portals Now anytime."
+                : `Cloud scheduler checks automatically every ${
+                    syncIntervalMinutes >= 60
+                      ? `${syncIntervalMinutes / 60} hour${syncIntervalMinutes >= 120 ? "s" : ""}`
+                      : `${syncIntervalMinutes} minutes`
+                  } (no redeploy needed).`}
+            </p>
+          </div>
         </div>
 
-        {/* Telegram Bot Connection Card */}
+        {/* Telegram Bot Setup & Control Center */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-[family-name:var(--font-jakarta)] text-base font-extrabold">
-              <Send className="h-4 w-4 text-sky-600" /> Telegram Approval Bot
-            </h2>
-            <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                telegramConfigured
-                  ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                  : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-              }`}
-            >
-              {telegramConfigured ? "Token Configured" : "Awaiting Token"}
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="flex items-center gap-2 font-[family-name:var(--font-jakarta)] text-base font-extrabold">
+                <Send className="h-4 w-4 text-sky-600" /> Telegram Approval Bot Setup
+              </h2>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                {botUsername
+                  ? `Connected as @${botUsername}`
+                  : tgConfig.configured
+                  ? `Active · Token ${tgConfig.maskedBotToken} · Admin Chat ${tgConfig.adminChatId}`
+                  : "Connect your @BotFather bot in 30 seconds to approve posts directly from Telegram."}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  tgConfig.configured
+                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                    : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                }`}
+              >
+                {tgConfig.configured ? "Connected" : "Needs Setup"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowTgSetup((s) => !s)}
+                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-bold hover:border-blue-400 dark:border-slate-700"
+              >
+                <Settings2 className="h-3.5 w-3.5" />
+                {showTgSetup ? "Hide Setup" : "Configure"}
+              </button>
+            </div>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-500">
-            Set <code className="text-blue-600">TELEGRAM_BOT_TOKEN</code> &amp;{" "}
-            <code className="text-blue-600">TELEGRAM_ADMIN_CHAT_ID</code> in{" "}
-            <code>.env.local</code> (or Vercel). Locally, run{" "}
-            <code className="font-bold">npm run bot</code>. For HTTPS webhook mode (current URL: <code>{siteUrl}</code>), click below:
-          </p>
+
+          {/* Operational Action Bar */}
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={registerWebhook}
-              className="rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-sky-700"
+              disabled={!tgConfig.configured || testingTg}
+              onClick={handleTestTelegram}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:border-sky-400 hover:text-sky-700 disabled:opacity-45 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
-              Register Production Webhook
+              <Send className="h-3.5 w-3.5 text-sky-600" />
+              {testingTg ? "Sending..." : "Send Test Alert"}
             </button>
-            <code className="rounded-xl bg-slate-100 px-3 py-2 text-[11px] dark:bg-slate-800">
-              Schedule: Every 30 mins
-            </code>
+
+            <button
+              type="button"
+              disabled={!tgConfig.configured || sendingBatchTg || unsentCount === 0}
+              onClick={handleSendAllPendingToTelegram}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-sky-700 disabled:opacity-45"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              {sendingBatchTg
+                ? "Sending Batch..."
+                : `Send Unsent Drafts (${unsentCount})`}
+            </button>
+
+            {isHttpsSite ? (
+              <button
+                type="button"
+                disabled={!tgConfig.configured}
+                onClick={registerWebhook}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-45"
+              >
+                Register Production Webhook
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={!tgConfig.botTokenSet || pollingTg}
+                onClick={handlePollTelegramOnce}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-500/20 disabled:opacity-45 dark:text-emerald-300"
+                title="Checks Telegram for any Approve/Reject button taps made while running locally"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${pollingTg ? "animate-spin" : ""}`} />
+                {pollingTg ? "Syncing Taps..." : "Sync Telegram Button Taps"}
+              </button>
+            )}
           </div>
+
+          {/* Interactive Guided Setup Form */}
+          {showTgSetup && (
+            <form
+              onSubmit={handleSaveTelegram}
+              className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/60"
+            >
+              <div className="rounded-lg bg-sky-500/10 px-3 py-2 text-[11px] leading-relaxed text-sky-900 dark:text-sky-200">
+                <strong>3-Step Setup:</strong> 1) Message <code>@BotFather</code> on Telegram with{" "}
+                <code>/newbot</code> and paste the token below. 2) Open your new bot and tap{" "}
+                <strong>Start</strong>. 3) Click <strong>Detect Chat ID</strong>, select yourself, and hit{" "}
+                <strong>Save &amp; Verify Bot</strong>.
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label className="mb-1 block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    Bot Token {tgConfig.botTokenSet && `(Currently set: ${tgConfig.maskedBotToken})`}
+                  </label>
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <input
+                        type={showToken ? "text" : "password"}
+                        value={botTokenInput}
+                        onChange={(e) => setBotTokenInput(e.target.value)}
+                        placeholder={
+                          tgConfig.botTokenSet
+                            ? "Leave blank to keep existing token, or paste new token"
+                            : "1234567890:AAH..."
+                        }
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 pr-9 text-xs dark:border-slate-700 dark:bg-slate-900"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowToken((v) => !v)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                        aria-label={showToken ? "Hide token" : "Show token"}
+                      >
+                        {showToken ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={detectingChats || (!botTokenInput && !tgConfig.botTokenSet)}
+                      onClick={handleDetectChats}
+                      className="shrink-0 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-[11px] font-bold text-blue-700 hover:bg-blue-100 disabled:opacity-45 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300"
+                    >
+                      {detectingChats ? "Checking..." : "Detect Chat ID"}
+                    </button>
+                  </div>
+                </div>
+
+                {detectedChats.length > 0 && (
+                  <div className="sm:col-span-2 rounded-xl border border-blue-200 bg-white p-2.5 dark:border-blue-900 dark:bg-slate-900">
+                    <div className="mb-1.5 text-[10px] font-bold uppercase text-slate-500">
+                      Detected Telegram Chats (Click to select Admin Chat ID):
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {detectedChats.map((c) => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => {
+                            if (c.type === "channel") {
+                              setChannelIdInput(c.id);
+                            } else {
+                              setAdminChatIdInput(c.id);
+                            }
+                          }}
+                          className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold hover:border-blue-500 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800"
+                        >
+                          {c.label} ({c.type}) · <code>{c.id}</code>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    Admin Chat ID (Required)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={adminChatIdInput}
+                    onChange={(e) => setAdminChatIdInput(e.target.value)}
+                    placeholder="e.g. 987654321"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    Public Channel ID (Optional auto-broadcast)
+                  </label>
+                  <input
+                    type="text"
+                    value={channelIdInput}
+                    onChange={(e) => setChannelIdInput(e.target.value)}
+                    placeholder="e.g. @jkexamhub or -100..."
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                  />
+                </div>
+
+                <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="text-[10px] text-slate-500">
+                    {isHttpsSite
+                      ? `Production HTTPS detected (${siteUrl}) — webhook ready.`
+                      : "Running locally: run `npm run bot` or click 'Sync Telegram Button Taps' above."}
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={savingTg}
+                    className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-blue-600 disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
+                  >
+                    {savingTg ? "Verifying & Saving..." : "Save & Verify Bot"}
+                  </button>
+                </div>
+              </div>
+            </form>
+          )}
         </div>
       </div>
 

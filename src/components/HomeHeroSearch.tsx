@@ -24,33 +24,34 @@ export function HomeHeroSearch() {
 
   return (
     <div className="mt-7 w-full min-w-0 max-w-xl space-y-3.5">
-      {/* Liquid Glass Interactive Search Capsule */}
+      {/* Concentric Liquid Glass Interactive Search Pill */}
       <LiquidGlassCapsule
         wrapperClassName="max-w-full"
-        cornerRadius={20}
-        padding="6px"
-        displacementScale={32}
-        blurAmount={0.09}
-        saturation={155}
-        elasticity={0.06}
+        cornerRadius={999}
+        padding="5px 6px"
+        displacementScale={0}
+        blurAmount={0.12}
+        saturation={180}
+        aberrationIntensity={0}
+        elasticity={0.05}
       >
         <form
           onSubmit={(e) => {
             e.preventDefault();
             submit(query);
           }}
-          className="flex w-[min(calc(100vw-3rem),520px)] items-center gap-2 px-2 py-1"
+          className="flex w-[min(calc(100vw-3rem),520px)] items-center gap-2 px-2.5 py-0.5"
         >
-          <Search className="ml-1.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
+          <Search className="ml-1 h-4 w-4 shrink-0 text-[var(--accent)]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search syllabus, notification, or PDF..."
-            className="min-w-0 w-full bg-transparent px-1 py-1.5 text-sm font-medium text-slate-900 outline-none placeholder:text-slate-500 dark:text-white dark:placeholder:text-slate-400"
+            className="min-w-0 w-full bg-transparent px-1 py-1.5 text-sm font-normal text-[var(--ink)] outline-none placeholder:text-[var(--muted)]"
           />
           <button
             type="submit"
-            className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[var(--ink)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent)] dark:bg-[var(--accent)] dark:hover:bg-[var(--accent-hover)]"
           >
             Find <ArrowRight className="h-3.5 w-3.5" />
           </button>
@@ -64,7 +65,7 @@ export function HomeHeroSearch() {
             key={chip}
             type="button"
             onClick={() => submit(chip)}
-            className="shrink-0 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition hover:border-blue-500/50 hover:text-[var(--ink)]"
+            className="shrink-0 rounded-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--ink-2)] transition hover:border-[var(--line-strong)] hover:text-[var(--ink)]"
           >
             {chip}
           </button>

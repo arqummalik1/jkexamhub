@@ -31,18 +31,16 @@ export function AttachmentHub({ attachments }: { attachments: PostAttachment[] }
   return (
     <section
       id="downloads-and-attachments"
-      className="glass-panel my-8 rounded-3xl p-5 sm:p-7"
+      className="jk-hero-card my-8 p-5 sm:p-7"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600 dark:text-blue-400">
-            Official Documents &amp; Notes
-          </span>
-          <h2 className="mt-1 font-[family-name:var(--font-jakarta)] text-xl font-bold text-[var(--ink)]">
+          <span className="jk-eyebrow">Official Documents &amp; Notes</span>
+          <h2 className="jk-h2 mt-1">
             Downloadable Materials &amp; Official PDFs
           </h2>
         </div>
-        <span className="rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1 text-xs font-semibold text-[var(--muted)]">
+        <span className="jk-meta rounded-full border border-[var(--line)] bg-[var(--surface)] px-3 py-1">
           {attachments.length} {attachments.length === 1 ? "Attachment" : "Attachments"}
         </span>
       </div>
@@ -53,24 +51,24 @@ export function AttachmentHub({ attachments }: { attachments: PostAttachment[] }
           return (
             <div
               key={att.id}
-              className="hairline-card flex flex-col justify-between gap-4 rounded-2xl p-4 sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-4 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-2xs sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 items-start gap-3.5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-[var(--accent-soft)] text-[var(--accent)]">
                   {isPdf ? <FileText className="h-5 w-5" /> : <FileSpreadsheet className="h-5 w-5" />}
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <span className="rounded-full bg-[var(--surface-muted)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--muted)]">
+                    <span className="rounded-full bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
                       {KIND_LABELS[att.kind] || "Document"}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs tabular-nums text-[var(--muted)]">
+                    <span className="jk-meta inline-flex items-center gap-1.5 whitespace-nowrap">
                       <span>{formatBytes(att.fileSize)}</span>
                       <span aria-hidden="true">&bull;</span>
                       <span>{att.downloadCount} downloads</span>
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-bold text-[var(--ink)]">
+                  <p className="mt-1 text-sm font-semibold text-[var(--ink)]">
                     {att.title}
                   </p>
                   <p className="truncate font-mono text-[11px] text-[var(--muted)]">{att.fileName}</p>
@@ -82,14 +80,14 @@ export function AttachmentHub({ attachments }: { attachments: PostAttachment[] }
                   <button
                     type="button"
                     onClick={() => setPreviewItem(att)}
-                    className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface-muted)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-blue-500/40 hover:text-[var(--accent)] sm:flex-none"
+                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface-subtle)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--line-strong)] hover:text-[var(--accent)] sm:flex-none"
                   >
                     <Eye className="h-3.5 w-3.5" /> Preview PDF
                   </button>
                 )}
                 <a
                   href={`/api/attachments/${att.id}/download`}
-                  className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-full bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700 sm:flex-none"
+                  className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--ink)] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent)] dark:bg-[var(--accent)] dark:hover:bg-[var(--accent-hover)] sm:flex-none"
                 >
                   <Download className="h-3.5 w-3.5" /> Download
                 </a>

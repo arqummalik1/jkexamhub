@@ -27,7 +27,7 @@ export function HomeTabsFeed({ posts }: { posts: Post[] }) {
 
   return (
     <div>
-      <div className="no-scrollbar mb-6 flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="no-scrollbar mb-6 flex items-center gap-2 overflow-x-auto pb-1">
         {FEED_TABS.map((t) => {
           const active = tab === t.key;
           return (
@@ -35,10 +35,10 @@ export function HomeTabsFeed({ posts }: { posts: Post[] }) {
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
-              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition ${
                 active
-                  ? "bg-slate-950 text-white shadow-xs dark:bg-blue-600"
-                  : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)] hover:text-[var(--ink)]"
+                  ? "bg-[var(--ink)] font-semibold text-white dark:bg-[var(--accent)]"
+                  : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-2)] hover:text-[var(--ink)]"
               }`}
             >
               {t.label}

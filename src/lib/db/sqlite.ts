@@ -183,6 +183,12 @@ function initSchema(db: DatabaseType.Database) {
       started_at TEXT NOT NULL,
       finished_at TEXT
     );
+
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
   `);
 }
 
@@ -1104,6 +1110,24 @@ export class SqliteRepository implements DbRepository {
       startedAt: String(r.started_at),
       finishedAt: r.finished_at ? String(r.finished_at) : null,
     };
+  }
+
+  async getSetting(key: string): Promise<string | null> {
+    const db = getDb();
+    const row = db
+      .prepare("SELECT value FROM app_settings WHERE key = ?")
+      .get(key) as { value?: string } | undefined;
+    return row?.value ?? null;
+  }
+
+  async setSetting(key: string, value: string): Promise<void> {
+    const db = getDb();
+    const now = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO app_settings (key, value, updated_at)
+      VALUES (?, ?, ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
+    `).run(key, value, now);
   }
 
   async getAdminStats(): Promise<AdminStats> {

@@ -48,7 +48,7 @@ export const POST_TYPE_META: Record<
     label: "Syllabus",
     plural: "Syllabus & Exam Pattern",
     routePrefix: "/syllabus",
-    badgeClass: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20",
+    badgeClass: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
   },
   study_material: {
     label: "Study Material",
@@ -72,7 +72,7 @@ export const POST_TYPE_META: Record<
     label: "Answer Key",
     plural: "Answer Keys",
     routePrefix: "/answer-keys",
-    badgeClass: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20",
+    badgeClass: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/20",
   },
   admit_card: {
     label: "Admit Card",

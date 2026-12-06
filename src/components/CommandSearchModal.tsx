@@ -76,7 +76,7 @@ export function CommandSearchModal({
         role="dialog"
         aria-modal="true"
         aria-label="Search J&K exams, syllabuses and notifications"
-        className="glass-panel w-full max-w-2xl overflow-hidden rounded-3xl shadow-2xl"
+        className="glass-sheet w-full max-w-2xl overflow-hidden rounded-[22px] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <form
@@ -87,18 +87,18 @@ export function CommandSearchModal({
           }}
           className="flex items-center gap-3 border-b border-[var(--line)] px-4 py-3.5"
         >
-          <Search className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          <Search className="h-5 w-5 text-[var(--accent)]" />
           <input
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search JKSSB Patwari, JKBOPEE Nursing, JKAS, High Court, PDFs..."
-            className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400 dark:text-white"
+            className="w-full bg-transparent text-sm text-[var(--ink)] outline-none placeholder:text-[var(--muted)]"
           />
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+            className="rounded-full p-1.5 text-[var(--muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]"
           >
             <X className="h-4 w-4" />
           </button>

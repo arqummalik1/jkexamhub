@@ -12,7 +12,7 @@
   },
   "schedules": {
     "jkexamhub-portal-sync": {
-      "schedule": "*/30 * * * *",
+      "schedule": "*/15 * * * *",
       "timezone": "Asia/Kolkata",
       "function": "api/schedules/sync"
     }

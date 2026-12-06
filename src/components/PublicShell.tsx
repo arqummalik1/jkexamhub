@@ -1,6 +1,7 @@
 import { getDbRepository } from "@/lib/db";
 import { getPostHref } from "@/lib/utils";
 import { Footer } from "./Footer";
+import { MobileInstallPrompt } from "./MobileInstallPrompt";
 import { Navbar } from "./Navbar";
 
 export async function PublicShell({ children }: { children: React.ReactNode }) {
@@ -20,6 +21,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
         tickerHref={urgent ? getPostHref(urgent.slug) : "/notifications"}
       />
       <main className="flex-1">{children}</main>
+      <MobileInstallPrompt />
       <Footer boards={boards} />
     </div>
   );

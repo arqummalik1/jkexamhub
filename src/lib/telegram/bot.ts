@@ -6,8 +6,8 @@ import type { Post } from "../types";
 import { getPostHref, POST_TYPE_META } from "../utils";
 import { ingestSingleUrlToDraft, runAutomationPipeline } from "../automation/pipeline";
 
-function tgApiUrl(method: string): string {
-  const token = getEnv("TELEGRAM_BOT_TOKEN");
+function tgApiUrl(method: string, tokenOverride?: string): string {
+  const token = (tokenOverride || getEnv("TELEGRAM_BOT_TOKEN")).trim();
   return `https://api.telegram.org/bot${token}/${method}`;
 }
 
@@ -79,7 +79,7 @@ export async function sendPostApprovalToTelegram(post: Post): Promise<string | n
     });
   }
 
-  // Send attached mirrored PDF first when available on disk (< 18MB)
+  // Send attached mirrored PDF first when available (< 18MB locally or HTTPS URL)
   const firstAtt = post.attachments[0];
   if (firstAtt?.fileUrl.startsWith("/api/files/")) {
     const rel = firstAtt.fileUrl.replace("/api/files/", "").split("/");
@@ -95,6 +95,16 @@ export async function sendPostApprovalToTelegram(post: Post): Promise<string | n
       } catch {
         // Non-fatal: continue sending approval card
       }
+    }
+  } else if (firstAtt?.fileUrl.startsWith("https://")) {
+    try {
+      await tgCall("sendDocument", {
+        chat_id: chatId,
+        document: firstAtt.fileUrl,
+        caption: `📎 Official Attachment: ${firstAtt.title.slice(0, 180)}`,
+      });
+    } catch {
+      // Non-fatal: continue sending approval card
     }
   }
 
@@ -308,6 +318,178 @@ export async function registerTelegramWebhook(webhookUrl: string) {
     secret_token: secret || undefined,
     allowed_updates: ["message", "callback_query"],
   });
+}
+
+export interface TelegramChatCandidate {
+  id: string;
+  type: string;
+  label: string;
+  username?: string;
+  lastText?: string;
+}
+
+export async function getTelegramBotInfo(tokenOverride?: string): Promise<{
+  ok: boolean;
+  id?: number;
+  username?: string;
+  firstName?: string;
+  error?: string;
+}> {
+  const token = (tokenOverride || getEnv("TELEGRAM_BOT_TOKEN")).trim();
+  if (!token) return { ok: false, error: "Bot token is missing." };
+  try {
+    const res = await fetch(tgApiUrl("getMe", token), { method: "GET" });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      description?: string;
+      result?: { id: number; username?: string; first_name?: string };
+    };
+    if (!data.ok || !data.result) {
+      return { ok: false, error: data.description || "Invalid Telegram Bot Token." };
+    }
+    return {
+      ok: true,
+      id: data.result.id,
+      username: data.result.username,
+      firstName: data.result.first_name,
+    };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Failed contacting Telegram API" };
+  }
+}
+
+export async function detectTelegramChats(tokenOverride?: string): Promise<{
+  ok: boolean;
+  chats: TelegramChatCandidate[];
+  error?: string;
+}> {
+  const token = (tokenOverride || getEnv("TELEGRAM_BOT_TOKEN")).trim();
+  if (!token) return { ok: false, chats: [], error: "Enter your Bot Token first." };
+  try {
+    const url = new URL(tgApiUrl("getUpdates", token));
+    url.searchParams.set("timeout", "0");
+    url.searchParams.set("limit", "30");
+    const res = await fetch(url.toString());
+    const data = (await res.json()) as {
+      ok?: boolean;
+      description?: string;
+      result?: Array<{
+        message?: {
+          chat: { id: number | string; type?: string; title?: string; username?: string; first_name?: string; last_name?: string };
+          text?: string;
+        };
+        channel_post?: {
+          chat: { id: number | string; type?: string; title?: string; username?: string };
+          text?: string;
+        };
+      }>;
+    };
+    if (!data.ok) {
+      return {
+        ok: false,
+        chats: [],
+        error: data.description || "Could not read recent bot updates.",
+      };
+    }
+
+    const byId = new Map<string, TelegramChatCandidate>();
+    for (const upd of data.result || []) {
+      const msg = upd.message || upd.channel_post;
+      if (!msg?.chat) continue;
+      const id = String(msg.chat.id);
+      const chat = msg.chat as {
+        type?: string;
+        title?: string;
+        username?: string;
+        first_name?: string;
+        last_name?: string;
+      };
+      const label =
+        chat.title ||
+        [chat.first_name, chat.last_name].filter(Boolean).join(" ") ||
+        (chat.username ? `@${chat.username}` : `Chat ${id}`);
+      byId.set(id, {
+        id,
+        type: chat.type || "private",
+        label,
+        username: chat.username,
+        lastText: msg.text?.slice(0, 60),
+      });
+    }
+    return { ok: true, chats: Array.from(byId.values()) };
+  } catch (err) {
+    return {
+      ok: false,
+      chats: [],
+      error: err instanceof Error ? err.message : "Failed detecting Telegram chats",
+    };
+  }
+}
+
+export async function sendTelegramTestAlert(): Promise<{ ok: boolean; error?: string }> {
+  if (!isTelegramConfigured()) {
+    return { ok: false, error: "Bot Token and Admin Chat ID must both be configured first." };
+  }
+  const chatId = getEnv("TELEGRAM_ADMIN_CHAT_ID");
+  const repo = getDbRepository();
+  const stats = await repo.getAdminStats();
+  const siteUrl = getSiteUrl();
+
+  const res = (await sendTelegramText(
+    chatId,
+    [
+      `✅ <b>JKExamHub Bot Connected!</b>`,
+      ``,
+      `• <b>Admin Panel:</b> ${escapeHtml(siteUrl)}/admin/automation`,
+      `• <b>Published Posts:</b> ${stats.totalPublished}`,
+      `• <b>Pending Approval:</b> ${stats.pendingApproval}`,
+      ``,
+      `Try sending <code>/stats</code>, <code>/pending</code>, or <code>/scan</code> anytime.`,
+    ].join("\n")
+  )) as { ok?: boolean; description?: string };
+
+  if (!res?.ok) {
+    return { ok: false, error: res?.description || "Telegram rejected test message." };
+  }
+  return { ok: true };
+}
+
+export async function pollTelegramUpdatesOnce(
+  onPublishRevalidate?: (post: Post) => void
+): Promise<{ ok: boolean; processed: number; error?: string }> {
+  const token = getEnv("TELEGRAM_BOT_TOKEN");
+  if (!token) return { ok: false, processed: 0, error: "Bot token not configured." };
+
+  const url = new URL(tgApiUrl("getUpdates", token));
+  url.searchParams.set("timeout", "0");
+  url.searchParams.set("limit", "50");
+
+  const res = await fetch(url.toString());
+  const data = (await res.json()) as {
+    ok?: boolean;
+    description?: string;
+    result?: TelegramUpdate[];
+  };
+  if (!data.ok || !Array.isArray(data.result)) {
+    return { ok: false, processed: 0, error: data.description || "Failed fetching updates." };
+  }
+
+  let maxUpdateId = 0;
+  for (const update of data.result) {
+    if (update.update_id > maxUpdateId) maxUpdateId = update.update_id;
+    await handleTelegramUpdate(update, onPublishRevalidate);
+  }
+
+  // Acknowledge processed updates on Telegram so button taps aren't replayed
+  if (maxUpdateId > 0) {
+    const ackUrl = new URL(tgApiUrl("getUpdates", token));
+    ackUrl.searchParams.set("offset", String(maxUpdateId + 1));
+    ackUrl.searchParams.set("timeout", "0");
+    ackUrl.searchParams.set("limit", "1");
+    await fetch(ackUrl.toString()).catch(() => undefined);
+  }
+
+  return { ok: true, processed: data.result.length };
 }
 
 export async function fetchTelegramUpdates(offset?: number) {
